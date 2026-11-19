@@ -1,4 +1,5 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import Landing from "./Landing";
@@ -45,6 +46,10 @@ function stubMatchMedia(matches: boolean) {
   );
 }
 
+function renderLanding() {
+  return render(<Landing />, { wrapper: MemoryRouter });
+}
+
 describe("Landing", () => {
   beforeEach(() => {
     vi.unstubAllGlobals();
@@ -54,17 +59,26 @@ describe("Landing", () => {
     getRegistrationLink.mockRejectedValue(new NotFoundError());
   });
 
+  it("показывает ссылку на результаты игр без ссылки на регистрацию", () => {
+    renderLanding();
+
+    expect(screen.getByRole("link", { name: "Результаты игр" })).toHaveAttribute(
+      "href",
+      "/results",
+    );
+  });
+
   it("показывает кнопку регистрации с полученной ссылкой", async () => {
     getRegistrationLink.mockResolvedValue({ link: "https://forms.example/quiz" });
 
-    render(<Landing />);
+    renderLanding();
 
     const button = await screen.findByRole("button", { name: "Регистрация на игру" });
     expect(button.closest("a")).toHaveAttribute("href", "https://forms.example/quiz");
   });
 
   it("не показывает кнопку регистрации, если ссылки нет", async () => {
-    render(<Landing />);
+    renderLanding();
 
     await waitFor(() => expect(getRegistrationLink).toHaveBeenCalled());
 
@@ -74,7 +88,7 @@ describe("Landing", () => {
   it("не показывает кнопку регистрации для небезопасной ссылки", async () => {
     getRegistrationLink.mockResolvedValue({ link: "javascript:alert(1)" });
 
-    render(<Landing />);
+    renderLanding();
 
     await waitFor(() => expect(getRegistrationLink).toHaveBeenCalled());
 
@@ -84,7 +98,7 @@ describe("Landing", () => {
   it("сортирует команды по алфавиту, а не по порядку прихода", () => {
     seedTeams(["Яуза", "Альфа", "Бета"]);
 
-    render(<Landing />);
+    renderLanding();
 
     const names = screen
       .getAllByRole("listitem")
@@ -96,7 +110,7 @@ describe("Landing", () => {
   it("показывает первую порцию и прячет остальные", () => {
     seedTeams(Array.from({ length: 60 }, (_, i) => `Команда ${i + 1}`));
 
-    render(<Landing />);
+    renderLanding();
 
     // Десктопная порция — 24.
     expect(screen.getAllByRole("listitem")).toHaveLength(24);
@@ -106,7 +120,7 @@ describe("Landing", () => {
   it("раскрывает следующую порцию по кнопке", () => {
     seedTeams(Array.from({ length: 60 }, (_, i) => `Команда ${i + 1}`));
 
-    render(<Landing />);
+    renderLanding();
     fireEvent.click(screen.getByRole("button", { name: /Показать ещё/ }));
 
     expect(screen.getAllByRole("listitem")).toHaveLength(48);
@@ -116,7 +130,7 @@ describe("Landing", () => {
   it("прячет кнопку, когда показаны все команды", () => {
     seedTeams(["Альфа", "Бета"]);
 
-    render(<Landing />);
+    renderLanding();
 
     expect(
       screen.queryByRole("button", { name: /Показать ещё/ }),
@@ -126,7 +140,7 @@ describe("Landing", () => {
   it("показывает все совпадения поиска без ограничения", () => {
     seedTeams(Array.from({ length: 60 }, (_, i) => `Команда ${i + 1}`));
 
-    render(<Landing />);
+    renderLanding();
     fireEvent.change(screen.getByPlaceholderText("Найти команду..."), {
       target: { value: "Команда 1" },
     });
@@ -142,7 +156,7 @@ describe("Landing", () => {
   it("сообщает, когда поиск ничего не нашёл", () => {
     seedTeams(["Альфа"]);
 
-    render(<Landing />);
+    renderLanding();
     fireEvent.change(screen.getByPlaceholderText("Найти команду..."), {
       target: { value: "щщщ" },
     });
@@ -153,7 +167,7 @@ describe("Landing", () => {
   it("показывает скелет, пока соединение не установлено", () => {
     useTeamStore.getState().setStatus("connecting");
 
-    render(<Landing />);
+    renderLanding();
 
     expect(screen.getByLabelText("Загрузка списка команд")).toBeInTheDocument();
     expect(screen.queryAllByRole("listitem")).toHaveLength(0);
@@ -162,7 +176,7 @@ describe("Landing", () => {
   it("скрывает скелет, когда команды пришли", () => {
     seedTeams(["Альфа"]);
 
-    render(<Landing />);
+    renderLanding();
 
     expect(
       screen.queryByLabelText("Загрузка списка команд"),
@@ -173,7 +187,7 @@ describe("Landing", () => {
     stubMatchMedia(true);
     seedTeams(Array.from({ length: 60 }, (_, i) => `Команда ${i + 1}`));
 
-    render(<Landing />);
+    renderLanding();
 
     expect(screen.getAllByRole("listitem")).toHaveLength(12);
   });

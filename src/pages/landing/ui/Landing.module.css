@@ -27,6 +27,10 @@
 }
 
 @media (max-width: 768px) {
+  .header {
+    flex-direction: column;
+  }
+
   .title {
     max-width: 100%;
   }
@@ -36,6 +40,10 @@
   display: flex;
   gap: 12px;
   align-items: center;
+}
+
+.actions a {
+  text-decoration: none;
 }
 
 .fetchAlert {

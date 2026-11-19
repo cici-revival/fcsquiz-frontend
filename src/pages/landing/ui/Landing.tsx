@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import styles from "./Landing.module.css";
 import { useTeamStore } from "@/entities/team/model/team.store";
 import { Button } from "@shared/ui/Button";
@@ -91,11 +92,11 @@ export default function Landing() {
             )}
           </div>
 
-          {/* <nav className={styles.actions}>
-            <a href="/results">
-              <Button variant="outline">Результаты игр</Button>
-            </a>
-          </nav> */}
+          <nav className={styles.actions}>
+            <Button asChild variant="outline">
+              <Link to="/results">Результаты игр</Link>
+            </Button>
+          </nav>
         </header>
 
         <main className={styles.content}>
