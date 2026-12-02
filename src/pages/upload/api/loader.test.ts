@@ -4,6 +4,7 @@ import { uploadGameStateTable } from "./loader";
 
 vi.mock("@/shared/api/adminkaApi", () => ({
   adminkaApi: {
+    recordRegistrationUploadOutcome: vi.fn().mockResolvedValue(undefined),
     createFileUploadURL: vi.fn(),
     submitFile: vi.fn(),
     startRegistrationImport: vi.fn(),
@@ -41,6 +42,8 @@ describe("uploadGameStateTable", () => {
     });
 
     await expect(uploadGameStateTable(file, 10, 2)).resolves.toEqual(result);
+    expect(adminkaApi.recordRegistrationUploadOutcome).toHaveBeenCalledTimes(1);
+    expect(adminkaApi.recordRegistrationUploadOutcome).toHaveBeenCalledWith("success");
     expect(adminkaApi.createFileUploadURL).toHaveBeenCalledWith({
       filename: "registrations.xlsx",
       size: file.size,
@@ -64,6 +67,22 @@ describe("uploadGameStateTable", () => {
       "Не удалось загрузить файл в хранилище (403)",
     );
     expect(adminkaApi.submitFile).not.toHaveBeenCalled();
+    expect(adminkaApi.recordRegistrationUploadOutcome).toHaveBeenCalledTimes(1);
+    expect(adminkaApi.recordRegistrationUploadOutcome).toHaveBeenCalledWith("upload_failed");
+  });
+
+  it("records queue failure without changing the upload error", async () => {
+    const error = new Error("queue unavailable");
+    vi.mocked(adminkaApi.startRegistrationImport).mockRejectedValueOnce(error);
+    await expect(uploadGameStateTable(file, 10, 2)).rejects.toBe(error);
+    expect(adminkaApi.recordRegistrationUploadOutcome).toHaveBeenCalledTimes(1);
+    expect(adminkaApi.recordRegistrationUploadOutcome).toHaveBeenCalledWith("enqueue_failed");
+  });
+
+  it("keeps the import result when outcome reporting fails", async () => {
+    vi.mocked(adminkaApi.recordRegistrationUploadOutcome).mockRejectedValueOnce(new Error("old backend"));
+    vi.mocked(adminkaApi.getRegistrationImport).mockResolvedValue({status: "succeeded", result});
+    await expect(uploadGameStateTable(file, 10, 2)).resolves.toEqual(result);
   });
 
   it("shows processing errors returned by backend", async () => {

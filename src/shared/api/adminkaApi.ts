@@ -30,6 +30,13 @@ import type {
 import { adminkaApiClient } from "./client";
 
 export const adminkaApi = {
+  recordRegistrationUploadOutcome(outcome: "success" | "upload_failed" | "enqueue_failed") {
+    return adminkaApiClient.request<void>("/v1/adminka/registration-upload-outcome", {
+      method: "POST",
+      body: JSON.stringify({ outcome }),
+    });
+  },
+
   // AUTH
 
   authByEmail(payload: { email: string }) {

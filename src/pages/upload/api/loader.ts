@@ -51,12 +51,19 @@ async function uploadRegistrationFile(
   season: number,
   gameNumber: number,
 ): Promise<RegistrationImportResult> {
-  const fileID = await uploadFile(file);
-
-  await adminkaApi.startRegistrationImport({
-    file_id: fileID,
-    game_id: { season, game_number: gameNumber },
-  });
+  let outcome: "success" | "upload_failed" | "enqueue_failed" = "upload_failed";
+  let fileID: string;
+  try {
+    fileID = await uploadFile(file);
+    outcome = "enqueue_failed";
+    await adminkaApi.startRegistrationImport({
+      file_id: fileID,
+      game_id: { season, game_number: gameNumber },
+    });
+    outcome = "success";
+  } finally {
+    void adminkaApi.recordRegistrationUploadOutcome(outcome).catch(() => undefined);
+  }
 
   return waitForImport(fileID);
 }
