@@ -37,6 +37,15 @@ function readNumber(value: string | null): number {
   return value && /^\d+$/.test(value) ? Number(value) : 0;
 }
 
+function divisionLabel(value?: string) {
+  switch (value?.trim().toLowerCase()) {
+    case "j": case "junior": case "juniors": case "джуны": return "Джуны";
+    case "m": case "middle": case "middles": case "миддлы": return "Миддлы";
+    case "s": case "senior": case "seniors": case "сеньоры": return "Сеньоры";
+    default: return undefined;
+  }
+}
+
 export default function ResultsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const season = readNumber(searchParams.get("season"));
@@ -138,21 +147,30 @@ export default function ResultsPage() {
     return sortByPlace(load.results)
       .map((scores) => {
         const name = nameOf(scores.team_id);
+        const division = season === currentSeason && gameNumber === currentGameNumber
+          ? divisionLabel(rosterTeams.get(scores.team_id)?.division)
+          : undefined;
 
         return {
           key: scores.team_id,
           scores,
           label: (
+            <span className={styles.teamLabel}>
+              {division && (
+                <span className={styles.divisionDot} data-division={division}
+                  role="img" aria-label={division} title={division} />
+              )}
             <Link
               className={styles.teamLink}
               to={teamHistoryPath(scores.team_id, name)}
             >
               {name || scores.team_id}
             </Link>
+            </span>
           ),
         };
       });
-  }, [load, rosterTeams]);
+  }, [load, rosterTeams, season, currentSeason, gameNumber, currentGameNumber]);
 
   return (
     <div className={styles.page}>

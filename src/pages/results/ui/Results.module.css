@@ -91,6 +91,23 @@
   text-underline-offset: 3px;
 }
 
+.teamLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.divisionDot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  flex: none;
+}
+
+.divisionDot[data-division="Джуны"] { background: #16a34a; }
+.divisionDot[data-division="Миддлы"] { background: #eab308; }
+.divisionDot[data-division="Сеньоры"] { background: #dc2626; }
+
 @media (max-width: 768px) {
   .container {
     padding: 16px;
