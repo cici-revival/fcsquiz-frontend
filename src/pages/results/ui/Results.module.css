@@ -51,7 +51,7 @@
 }
 
 .gameForm {
-  --color-input: hsl(var(--muted-foreground));
+  --color-input: hsl(var(--input));
   display: grid;
   grid-template-columns: minmax(0, 5rem) minmax(0, 4rem) max-content;
   align-items: end;
@@ -62,6 +62,11 @@
   width: auto;
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
+}
+
+.gameForm > button {
+  height: calc(var(--spacing) * 9);
+  border-color: hsl(var(--muted-foreground));
 }
 
 .inputError {
