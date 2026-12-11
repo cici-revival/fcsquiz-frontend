@@ -50,6 +50,19 @@
   width: 8rem;
 }
 
+.gameForm {
+  display: grid;
+  grid-template-columns: minmax(0, 5rem) minmax(0, 4rem) max-content;
+  align-items: end;
+  gap: 8px;
+}
+
+.gameForm .field {
+  width: auto;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .inputError {
   margin: -8px 0 0;
   color: #c00;

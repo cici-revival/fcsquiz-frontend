@@ -164,7 +164,7 @@ export default function ResultsPage() {
 
         <h1 className={styles.title}>Результаты игр</h1>
 
-        <form className={styles.form} onSubmit={handleSubmit}>
+        <form className={styles.gameForm} onSubmit={handleSubmit}>
           <div className={styles.field}>
             <Label htmlFor="results-season">Сезон</Label>
             <Input
