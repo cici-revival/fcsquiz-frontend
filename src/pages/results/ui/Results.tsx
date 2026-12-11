@@ -183,7 +183,7 @@ export default function ResultsPage() {
               onChange={(event) => setGameInput(event.target.value)}
             />
           </div>
-          <Button type="submit" disabled={!canSubmit}>
+          <Button type="submit" variant="outline" disabled={!canSubmit}>
             Показать
           </Button>
         </form>

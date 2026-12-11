@@ -51,6 +51,7 @@
 }
 
 .gameForm {
+  --color-input: hsl(var(--muted-foreground));
   display: grid;
   grid-template-columns: minmax(0, 5rem) minmax(0, 4rem) max-content;
   align-items: end;
