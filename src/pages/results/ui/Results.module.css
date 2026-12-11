@@ -76,8 +76,14 @@
 }
 
 .historyForm > .fullHistory {
+  --full-history-accent: #ff7a32;
   margin-inline-start: auto;
-  border-color: #ff7a32;
+  border-color: var(--full-history-accent);
+}
+
+.historyForm > .fullHistory:hover {
+  background-color: var(--full-history-accent);
+  color: #171717;
 }
 
 .inputError {
