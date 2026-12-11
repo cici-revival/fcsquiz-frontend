@@ -51,7 +51,8 @@
 
 .controls {
   display: grid;
-  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+  --game-fields-width: 16rem;
+  grid-template-columns: var(--game-fields-width) minmax(0, 1fr);
   align-items: end;
   gap: 16px;
   border: 0;
@@ -61,6 +62,7 @@
 }
 
 .controls > div:first-child { margin-bottom: 0; gap: 10px; }
+.controls h4 { white-space: nowrap; }
 .field { display: grid; min-width: 0; gap: 8px; }
 .inputRow input { min-width: 0; }
 .inputRow button { height: calc(var(--spacing) * 9); }
@@ -113,7 +115,7 @@
     padding: 16px;
   }
 
-  .controls > div:first-child { max-width: 12rem; }
+  .controls > div:first-child { max-width: var(--game-fields-width); }
 
   .controls {
     grid-template-columns: minmax(0, 1fr);
