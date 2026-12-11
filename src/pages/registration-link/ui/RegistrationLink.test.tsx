@@ -57,11 +57,11 @@ describe("RegistrationLinkPage", () => {
 
     render(<RegistrationLinkPage />);
 
-    const published = await screen.findByRole("region", { name: "Сейчас на главной" });
+    const published = await screen.findByRole("region", { name: "Текущая ссылка" });
     expect(
       await within(published).findByRole("link", { name: "https://forms.example/now" }),
     ).toBeInTheDocument();
-    expect(within(published).getByText("Текущая: игра №2, сезон 3")).toBeInTheDocument();
+    expect(within(published).getByText("игра №2, сезон 3")).toBeInTheDocument();
   });
 
   it("сообщает, что кнопки на главной нет", async () => {
@@ -81,7 +81,7 @@ describe("RegistrationLinkPage", () => {
 
     await waitFor(() => expect(linkInput()).toHaveValue("https://forms.example/a"));
     expect(getRegistrationLink).toHaveBeenCalledWith(CURRENT);
-    expect(within(editSection()).getByText("Текущая игра")).toBeInTheDocument();
+    expect(within(editSection()).queryByRole("link")).toBeNull();
   });
 
   it("не даёт сохранить ссылку без https и неизменённую ссылку", async () => {
@@ -91,7 +91,6 @@ describe("RegistrationLinkPage", () => {
     await waitFor(() => expect(linkInput()).toHaveValue("https://forms.example/a"));
 
     expect(saveButton()).toBeDisabled();
-    expect(screen.getByText("Эта ссылка уже сохранена")).toBeInTheDocument();
 
     fireEvent.change(linkInput(), { target: { value: "http://forms.example" } });
 
@@ -104,7 +103,7 @@ describe("RegistrationLinkPage", () => {
     setRegistrationLink.mockResolvedValue({});
 
     render(<RegistrationLinkPage />);
-    await screen.findByText("Ссылка не задана");
+    await waitFor(() => expect(linkInput()).toBeEnabled());
 
     fireEvent.change(linkInput(), { target: { value: " https://forms.example/b " } });
     fireEvent.click(saveButton());
@@ -124,7 +123,7 @@ describe("RegistrationLinkPage", () => {
     setRegistrationLink.mockResolvedValue({});
 
     render(<RegistrationLinkPage />);
-    await screen.findByText("Ссылка не задана");
+    await waitFor(() => expect(linkInput()).toBeEnabled());
 
     fireEvent.change(document.getElementById("gameNumber")!, {
       target: { value: "5" },
@@ -156,7 +155,7 @@ describe("RegistrationLinkPage", () => {
     setRegistrationLink.mockRejectedValue(new ApiError("conflict", 409, "Conflict"));
 
     render(<RegistrationLinkPage />);
-    await screen.findByText("Ссылка не задана");
+    await waitFor(() => expect(linkInput()).toBeEnabled());
 
     fireEvent.change(linkInput(), { target: { value: "https://forms.example/d" } });
     fireEvent.click(saveButton());

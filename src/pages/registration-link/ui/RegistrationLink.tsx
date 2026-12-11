@@ -3,7 +3,6 @@ import toast from "react-hot-toast";
 import {
   AlertCircle,
   Copy,
-  ExternalLink,
   Loader2,
   RefreshCw,
   TriangleAlert,
@@ -18,7 +17,6 @@ import { isHttpsUrl } from "@shared/lib/isHttpsUrl";
 import { Button } from "@shared/ui/Button";
 import { Input } from "@shared/ui/Input";
 import { Label } from "@shared/ui/Label";
-import Badge from "@shared/ui/Badge";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -68,26 +66,6 @@ async function copyToClipboard(link: string) {
   } catch {
     toast.error("Не удалось скопировать ссылку");
   }
-}
-
-function LinkActions({ link }: { link: string }) {
-  return (
-    <div className={styles.linkActions}>
-      <a
-        className={styles.actionLink}
-        href={link}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <ExternalLink size={14} />
-        Открыть
-      </a>
-      <Button variant="outline" size="sm" onClick={() => void copyToClipboard(link)}>
-        <Copy size={14} />
-        Копировать
-      </Button>
-    </div>
-  );
 }
 
 export default function RegistrationLinkPage() {
@@ -217,18 +195,15 @@ export default function RegistrationLinkPage() {
 
   return (
     <main className={styles.page}>
-      <header className={styles.header}>
+      <header>
         <h1 className={styles.title}>Ссылка на регистрацию</h1>
-        <p className={styles.subtitle}>
-          Кнопка «Регистрация на игру» на главной ведёт на анкету текущей игры.
-        </p>
       </header>
 
-      <section className={styles.card} aria-label="Сейчас на главной">
+      <section className={styles.card} aria-labelledby="current-link-title">
         <div className={styles.cardHead}>
-          <h2 className={styles.cardTitle}>Сейчас на главной</h2>
+          <h2 className={styles.marker} id="current-link-title">Текущая ссылка</h2>
           {published.state === "loaded" && published.game && (
-            <Badge variant="secondary">Текущая: {gameLabel(published.game)}</Badge>
+            <span className={styles.muted}>{gameLabel(published.game)}</span>
           )}
         </div>
 
@@ -261,7 +236,10 @@ export default function RegistrationLinkPage() {
               >
                 {published.link}
               </a>
-              <LinkActions link={published.link} />
+              <Button variant="ghost" size="sm" aria-label="Копировать ссылку"
+                onClick={() => void copyToClipboard(published.link!)}>
+                <Copy size={16} aria-hidden="true" />
+              </Button>
             </div>
           ) : (
             <p className={styles.muted}>
@@ -273,101 +251,59 @@ export default function RegistrationLinkPage() {
       </section>
 
       <section className={styles.card} aria-label="Изменить ссылку">
-        <div className={styles.cardHead}>
-          <h2 className={styles.cardTitle}>Изменить ссылку</h2>
-          {selected && published.state === "loaded" && (
-            <Badge variant={isSelectedCurrent ? "secondary" : "outline"}>
-              {isSelectedCurrent ? "Текущая игра" : "Не текущая игра"}
-            </Badge>
-          )}
-        </div>
+        <form className={styles.form} onSubmit={handleSubmit}>
+          <fieldset className={styles.controls} disabled={isSaving}>
+            {published.state !== "loading" && (
+              <SelectGameSeason
+                key={`${initialSeason}-${initialGameNumber}`}
+                onSeasonChange={setSeason}
+                onGameNumberChange={setGameNumber}
+                initialSeason={initialSeason}
+                initialGameNumber={initialGameNumber}
+              />
+            )}
 
-        {published.state !== "loading" && (
-          <SelectGameSeason
-            key={`${initialSeason}-${initialGameNumber}`}
-            onSeasonChange={setSeason}
-            onGameNumberChange={setGameNumber}
-            initialSeason={initialSeason}
-            initialGameNumber={initialGameNumber}
-          />
-        )}
-
-        {selected && (
-          <div className={styles.savedRow}>
-            <span className={styles.label}>Сохранено для этой игры</span>
-            {saved.state === "loading" && <span className={styles.muted}>Загрузка...</span>}
-            {saved.state === "loaded" &&
-              (saved.link ? (
-                <div className={styles.linkRow}>
-                  <a
-                    className={styles.link}
-                    href={saved.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {saved.link}
-                  </a>
-                  <LinkActions link={saved.link} />
-                </div>
-              ) : (
-                <span className={styles.muted}>Ссылка не задана</span>
-              ))}
-            {saved.state === "error" && (
-              <div className={styles.inlineError}>
-                <span>{saved.message}</span>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setSavedKey((key) => key + 1)}
-                >
-                  <RefreshCw size={14} />
-                  Повторить
+            <div className={styles.field}>
+              <Label htmlFor="registration-link">Новая ссылка</Label>
+              <div className={styles.inputRow}>
+                <Input
+                  id="registration-link"
+                  type="url"
+                  inputMode="url"
+                  autoComplete="off"
+                  placeholder="https://forms.example.ru/..."
+                  value={link}
+                  onChange={(event) => {
+                    setLink(event.target.value);
+                    setSaveError(null);
+                  }}
+                  aria-invalid={!!linkError}
+                  aria-describedby={linkError ? "registration-link-hint" : undefined}
+                  disabled={!selected || saved.state !== "loaded" || isSaving}
+                />
+                <Button type="submit" disabled={!canSave}>
+                  {isSaving ? (
+                    <>
+                      <Loader2 className={styles.spinner} size={16} />
+                      Сохранение...
+                    </>
+                  ) : (
+                    "Сохранить"
+                  )}
                 </Button>
               </div>
-            )}
-          </div>
-        )}
-
-        <form className={styles.form} onSubmit={handleSubmit}>
-          <div className={styles.field}>
-            <Label htmlFor="registration-link">Новая ссылка</Label>
-            <div className={styles.inputRow}>
-              <Input
-                id="registration-link"
-                type="url"
-                inputMode="url"
-                autoComplete="off"
-                placeholder="https://forms.example.ru/..."
-                value={link}
-                onChange={(event) => {
-                  setLink(event.target.value);
-                  setSaveError(null);
-                }}
-                aria-invalid={!!linkError}
-                aria-describedby="registration-link-hint"
-                disabled={!selected || saved.state !== "loaded" || isSaving}
-              />
-              <Button type="submit" disabled={!canSave}>
-                {isSaving ? (
-                  <>
-                    <Loader2 className={styles.spinner} size={16} />
-                    Сохранение...
-                  </>
-                ) : (
-                  "Сохранить"
-                )}
+            </div>
+          </fieldset>
+          {linkError && <p id="registration-link-hint" className={styles.fieldError}>{linkError}</p>}
+          {saved.state === "loading" && <p className={styles.muted} role="status">Загрузка ссылки…</p>}
+          {saved.state === "error" && (
+            <div className={styles.inlineError}>
+              <span>{saved.message}</span>
+              <Button type="button" variant="ghost" size="sm" onClick={() => setSavedKey(key => key + 1)}>
+                Повторить
               </Button>
             </div>
-            <span
-              id="registration-link-hint"
-              className={linkError ? styles.fieldError : styles.hint}
-            >
-              {linkError ??
-                (isUnchanged && savedLink
-                  ? "Эта ссылка уже сохранена"
-                  : "Вставьте ссылку на анкету, например на Яндекс Форму")}
-            </span>
-          </div>
+          )}
 
           {selected && published.state === "loaded" && !isSelectedCurrent && (
             <p className={styles.warning}>
