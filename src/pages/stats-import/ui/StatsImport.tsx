@@ -223,6 +223,10 @@ export default function StatsImportPage() {
             </p>
           )}
 
+          {view.kind === "failed" && view.message && (
+            <p className={styles.statusFailed}>{view.message}</p>
+          )}
+
           {view.kind === "status_error" && (
             <Alert variant="destructive" className={styles.alert}>
               <AlertCircle />

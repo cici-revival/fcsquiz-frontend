@@ -15,13 +15,14 @@
 }
 
 .numeric {
-  text-align: right;
+  text-align: left;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .place {
   font-weight: 600;
+	text-align: left;
 }
 
 .label {

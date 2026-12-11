@@ -5,6 +5,7 @@ import { useTeamStore } from "@entities/team/model/team.store";
 import { useSignStore, bootstrapSigns, shutdownSigns } from "@entities/sign";
 import { adminkaApi } from "@shared/api/adminkaApi";
 import Checkbox from "@shared/ui/Checkbox";
+import { Button } from "@shared/ui/Button";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,9 +15,10 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
+  AlertDialogTrigger,
 } from "@shared/ui/AlertDialog";
 
-import { Search } from "lucide-react";
+import { ListRestart, Search } from "lucide-react";
 
 import styles from "./Signs.module.css";
 import { useTypeahead } from "./useTypeahead";
@@ -69,7 +71,23 @@ export function SignsPage() {
     name: string;
   } | null>(null);
 
-  const { query, flashChar, flashKey } = useTypeahead(pendingRemoval === null);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [clearing, setClearing] = useState(false);
+  const { query, flashChar, flashKey } = useTypeahead(!pendingRemoval && !confirmClear);
+
+  async function clearMarks() {
+    const ids = allTeams.flatMap(({ id }) => id && signedTeamIds.has(id) ? [id] : []);
+    if (!ids.length || clearing) return;
+    setClearing(true);
+    try {
+      await adminkaApi.deleteSigns({ team_ids: ids });
+      for (const id of ids) applyEvent({ type: "sign_removed", team_id: id });
+    } catch {
+      toast.error("Не удалось снять отметки");
+    } finally {
+      setClearing(false);
+    }
+  }
 
   const teams = useMemo(() => {
     if (!query) return allTeams;
@@ -162,6 +180,26 @@ export function SignsPage() {
             {signedCount} / {allTeams.length}
           </span>
         </div>
+        <AlertDialog open={confirmClear} onOpenChange={setConfirmClear}>
+          <AlertDialogTrigger asChild>
+            <Button variant="outline" disabled={!signedCount || clearing}>
+              <ListRestart size={16} aria-hidden="true" />
+              {clearing ? "Снимаем отметки…" : "Снять все отметки"}
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Снять все отметки?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Все отмеченные команды текущей игры снова будут показаны без табличек.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Отмена</AlertDialogCancel>
+              <AlertDialogAction onClick={clearMarks}>Снять все отметки</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
 
       {query && (
@@ -193,7 +231,7 @@ export function SignsPage() {
               <Checkbox
                 className={styles.checkbox}
                 checked={checked}
-                disabled={!id}
+                disabled={!id || clearing}
                 onCheckedChange={(value) =>
                   handleToggle({ id, name: team.name }, value === true)
                 }

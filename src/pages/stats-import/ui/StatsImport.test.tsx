@@ -52,12 +52,14 @@ describe("StatsImportPage", () => {
   });
 
   it("при failed оставляет прежнюю таблицу и даёт запустить снова", async () => {
-    getGameStatsImport.mockResolvedValue({ status: "failed" });
+    const reason = "В книге отсутствует лист «Игра 1».";
+    getGameStatsImport.mockResolvedValue({ status: "failed", error: reason });
     getGameResults.mockResolvedValue(oldResults);
 
     render(<StatsImportPage />);
 
     expect(await screen.findByText(/Не удалось обработать файл/)).toBeInTheDocument();
+    expect(screen.getByText(reason)).toBeInTheDocument();
     expect(await screen.findByText("Альфа")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Запустить обработку снова" })).toBeDisabled();
 

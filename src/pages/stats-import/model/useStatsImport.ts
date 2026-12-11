@@ -19,7 +19,8 @@ export type StatsImportView =
   | { kind: "loading" }
   | { kind: "never_started" }
   | { kind: "uploading" }
-  | { kind: StatsImportStatus }
+  | { kind: Exclude<StatsImportStatus, "failed"> }
+  | { kind: "failed"; message?: string }
   | { kind: "status_error"; message: string };
 
 type StatusSource = () => Promise<StatsImportStatusResponse>;
@@ -86,7 +87,9 @@ export function useStatsImport(game: GameID | null) {
 
         if (gen !== generation.current) return;
 
-        setView({ kind: response.status });
+        setView(response.status === "failed"
+          ? { kind: "failed", message: response.error }
+          : { kind: response.status });
 
         if (isActive(response.status)) {
           sawActive = true;

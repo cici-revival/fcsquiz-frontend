@@ -216,7 +216,7 @@ export type StatsResultsRange = {
 
 export type StatsImportStatus = "queued" | "processing" | "succeeded" | "failed";
 
-export type StatsImportStatusResponse = { status: StatsImportStatus };
+export type StatsImportStatusResponse = { status: StatsImportStatus; error?: string };
 
 export type StartStatsImportRequest = {
   file_id: string;
