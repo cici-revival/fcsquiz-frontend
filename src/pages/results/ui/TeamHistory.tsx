@@ -155,7 +155,7 @@ export default function TeamHistoryPage() {
         <h1 className={styles.title}>{teamName || "История команды"}</h1>
         {!teamName && <p className={styles.subtitle}>{teamId}</p>}
 
-        <form className={styles.form} onSubmit={handleSubmit}>
+        <form className={styles.historyForm} onSubmit={handleSubmit}>
           {RANGE_FIELDS.map(({ key, label }) => (
             <div key={key} className={styles.field}>
               <Label htmlFor={`range-${key}`}>{label}</Label>
@@ -169,10 +169,11 @@ export default function TeamHistoryPage() {
               />
             </div>
           ))}
-          <Button type="submit" disabled={!!validation.error}>
+          <Button type="submit" variant="outline" disabled={!!validation.error}>
             Показать
           </Button>
           <Button
+            className={styles.fullHistory}
             type="button"
             variant="outline"
             onClick={() => {
