@@ -47,6 +47,7 @@ function sameTeam(a: RosterTeam, b: RosterTeam): boolean {
     a.tg === b.tg &&
     a.captain === b.captain &&
     a.players_count === b.players_count &&
+    a.has_sign === b.has_sign &&
     a.is_ready_to_accept_players === b.is_ready_to_accept_players &&
     a.division === b.division &&
     samePasses(a.passes, b.passes)
@@ -126,9 +127,23 @@ export const useTeamStore = create<TeamState>((set, get) => ({
   },
 
   setInitial: (teamsArray: RosterTeam[]) => {
-    const map = new Map<string, RosterTeam>();
-    teamsArray.forEach((team) => map.set(team.id, team));
-    set({ teams: map });
+    const current = get().teams;
+    const teams = new Map<string, RosterTeam>();
+    let changed = false;
+
+    for (const team of teamsArray) {
+      const previous = current.get(team.id);
+      if (previous && sameTeam(previous, team)) {
+        teams.set(team.id, previous);
+      } else {
+        teams.set(team.id, team);
+        changed = true;
+      }
+    }
+
+    if (changed || teams.size !== current.size) {
+      set({ teams });
+    }
   },
 
   applyEvent: (event: TeamEvent) => get().applyEvents([event]),

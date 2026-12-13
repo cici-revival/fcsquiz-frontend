@@ -1,6 +1,6 @@
 import { type Team } from "@/types/api";
 
-export type RosterTeam = Team & { id: string };
+export type RosterTeam = Team & { id: string; has_sign?: boolean };
 
 export type GameId = {
   season: number;

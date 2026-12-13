@@ -90,17 +90,21 @@ export function connectTeamsSSE() {
     reconnectAttempts = 0;
   };
 
+  let firstBatch = true;
   source.onmessage = (event) => {
     try {
       const events: TeamEvent[] = JSON.parse(event.data);
-      if (!events.length) return;
-
-      const gameId = events[0].body.game_id;
+      const gameId = events.at(-1)?.body.game_id;
       if (gameId) {
         store.setGameMeta(gameId.season, gameId.game_number);
       }
 
-      store.applyEvents(events);
+      if (firstBatch && events.every((item) => item.type === "new_team")) {
+        store.setInitial(events.map((item) => item.body.team));
+      } else {
+        store.applyEvents(events);
+      }
+      firstBatch = false;
     } catch (error) {
       console.error("Не удалось разобрать событие game state:", error);
     }
