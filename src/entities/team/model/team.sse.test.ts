@@ -165,6 +165,71 @@ describe("connectTeamsSSE", () => {
     expect(state.teams.get("t1")?.name).toBe("Альфа");
   });
 
+  it.each([{ ids: ["a"] }, { ids: [] }])(
+    "заменяет состав первым сообщением после переподключения (%#)",
+    ({ ids }) => {
+      const team = (id: string) => ({
+        type: "new_team",
+        body: { team: { id, name: id, players_count: 4 } },
+      });
+
+      connectTeamsSSE();
+      lastSource().onmessage?.({ data: JSON.stringify([team("a"), team("b")]) });
+      lastSource().onerror?.();
+      vi.advanceTimersByTime(700);
+      lastSource().onopen?.();
+      expect([...useTeamStore.getState().teams.keys()]).toEqual(["a", "b"]);
+
+      const snapshot = ids.map(team);
+      lastSource().onmessage?.({ data: JSON.stringify(snapshot) });
+      expect([...useTeamStore.getState().teams.keys()]).toEqual(ids);
+
+      lastSource().onmessage?.({ data: JSON.stringify([team("c")]) });
+      expect([...useTeamStore.getState().teams.keys()]).toEqual([...ids, "c"]);
+    },
+  );
+
+  it("сохраняет состав при повторном снимке и принимает изменение таблички", () => {
+    const send = (hasSign: boolean) => {
+      const team = { id: "a", name: "Альфа", players_count: 4, has_sign: hasSign };
+      lastSource().onmessage?.({
+        data: JSON.stringify([{ type: "new_team", body: { team } }]),
+      });
+    };
+
+    connectTeamsSSE();
+    send(false);
+    const previous = useTeamStore.getState().teams;
+
+    lastSource().onerror?.();
+    vi.advanceTimersByTime(700);
+    send(false);
+    expect(useTeamStore.getState().teams).toBe(previous);
+
+    send(true);
+    expect(useTeamStore.getState().teams.get("a")).toMatchObject({ has_sign: true });
+  });
+
+  it("берёт номер новой игры при замене состава одним сообщением", () => {
+    const previous = { season: 3, game_number: 7 };
+    const next = { season: 3, game_number: 8 };
+    const team = { id: "a", name: "Альфа", players_count: 4 };
+
+    connectTeamsSSE();
+    lastSource().onmessage?.({
+      data: JSON.stringify([{ type: "new_team", body: { game_id: previous, team } }]),
+    });
+    lastSource().onmessage?.({
+      data: JSON.stringify([
+        { type: "remove_team", body: { game_id: previous, team_id: team.id } },
+        { type: "new_team", body: { game_id: next, team } },
+      ]),
+    });
+
+    expect(useTeamStore.getState().gameMeta).toEqual({ season: 3, gameNumber: 8 });
+    expect(useTeamStore.getState().teams.get(team.id)).toEqual(team);
+  });
+
   it("переживает битое событие", () => {
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
     connectTeamsSSE();
